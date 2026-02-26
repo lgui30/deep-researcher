@@ -44,7 +44,7 @@ Semantic search and keyword search fail in opposite ways:
 ## Install
 
 ```bash
-git clone https://github.com/langgui/deep-researcher.git
+git clone https://github.com/lgui30/deep-researcher.git
 cd deep-researcher
 bash install.sh
 ```
