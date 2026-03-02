@@ -51,13 +51,15 @@ bash install.sh
 
 **What it does:**
 1. Copies `researcher.md` → `~/.claude/agents/`
-2. Wires the live status bar into Claude Code
-3. Checks your MCP server config
+2. Installs progress tracking hook → `~/.claude/hooks/`
+3. Wires the live status bar into Claude Code
+4. Checks your MCP server config
 
 **Manual install** — just copy one file:
 ```bash
 cp researcher.md ~/.claude/agents/researcher.md
 ```
+For the live status bar, also copy `research_progress_hook.py` → `~/.claude/hooks/` and add the SubagentStart hook to `~/.claude/settings.json`. See `install.sh` for details.
 
 ### Prerequisites
 
@@ -139,14 +141,14 @@ Claims found by **both** pipelines independently = highest confidence.
 When the researcher runs, your Claude Code status bar shows pipeline progress in real-time:
 
 ```
-🟡 Decomposing ──────── 0/8                           # Planning sub-questions
-🟡 Searching   ━━━───── 3/8  │ Exa ··· Brave ···     # Both pipelines active
-🟡 Merging     ━━━━━━── 6/8  │ Exa ✓   Brave ✓       # Pipelines done, merging
-🟡 Reranking   ━━━━━━━━ 8/8  │ Exa ✓   Brave ✓       # Scoring results
-🟡 Reflecting  ━━━━━━━━ 8/8  │ Exa ✓   Brave ✓       # Checking for gaps
-🔴 Searching   ━━━━━━━━━━━── 12/15 │ ↻ 2/3            # Follow-up loop
-🔴 Done        ━━━━━━━━━━━━━ 15/15 │ ↻ 3/3 ✔          # Complete
+🟡 Starting    ──────── 0/10                           # Agent spawned
+🟡 Searching   ━━━───── 3/10 │ Exa ··· Brave ···      # Both pipelines active
+🟡 Searching   ━━━━━━── 7/10 │ Exa ··· Brave ···      # Still searching
+🟡 Saving      ━━━━━━━━ 8/10 │ Exa ✓   Brave ✓        # Writing report
+🟡 Done        ━━━━━━━━ 8/10 │ Exa ✓   Brave ✓  ✔     # Complete
 ```
+
+**How it works:** Uses [Claude Code hooks](https://docs.anthropic.com/en/docs/claude-code/hooks) to automatically track progress — no extra instructions needed in the agent prompt. The `PostToolUse` hook fires after every search tool call, counting Exa and Brave usage and updating pipeline status in real-time.
 
 Works alongside **[claude-pulse](https://github.com/NoobyGains/claude-pulse)** — research progress prepends to your normal session/context metrics. When no research is running, status bar shows pulse as usual.
 
@@ -217,7 +219,7 @@ The agent needs three MCP servers. Add to your Claude Code config (`~/.claude.js
 {
   "brave-search": {
     "command": "npx",
-    "args": ["-y", "@anthropic-ai/brave-search-mcp"],
+    "args": ["-y", "@anthropic-ai/brave-search-mcp@1.x"],
     "env": { "BRAVE_API_KEY": "your-key" }
   }
 }
@@ -232,7 +234,7 @@ API key: [brave.com/search/api](https://brave.com/search/api/) (free tier availa
 {
   "exa": {
     "command": "npx",
-    "args": ["-y", "exa-mcp-server"],
+    "args": ["-y", "exa-mcp-server@1.x"],
     "env": { "EXA_API_KEY": "your-key" }
   }
 }
@@ -247,7 +249,7 @@ API key: [exa.ai](https://exa.ai/) (free tier available)
 {
   "firecrawl": {
     "command": "npx",
-    "args": ["-y", "firecrawl-mcp"],
+    "args": ["-y", "firecrawl-mcp@1.x"],
     "env": { "FIRECRAWL_API_KEY": "your-key" }
   }
 }
@@ -261,12 +263,14 @@ API key: [firecrawl.dev](https://firecrawl.dev/) (free tier available)
 
 ```
 deep-researcher/
-├── researcher.md          # The agent — drop into ~/.claude/agents/
-├── research_overlay.py    # Live status bar overlay
-├── install.sh             # One-command installer
-├── DESIGN.md              # Why every decision was made (15 references)
-├── examples/              # Real research output samples
-├── LICENSE                # MIT
+├── researcher.md              # The agent — drop into ~/.claude/agents/
+├── research_progress_hook.py  # Hook script — auto-tracks pipeline progress
+├── research_overlay.py        # Status bar overlay — renders progress in statusline
+├── install.sh                 # One-command installer
+├── test_status_bar.py         # Test script to simulate pipeline stages
+├── DESIGN.md                  # Why every decision was made (15 references)
+├── examples/                  # Real research output samples
+├── LICENSE                    # MIT
 └── README.md
 ```
 

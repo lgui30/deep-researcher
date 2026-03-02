@@ -18,7 +18,7 @@ import sys
 import time
 
 # Path where the researcher agent writes its progress
-PROGRESS_FILE = "/tmp/deep-researcher-progress.json"
+PROGRESS_FILE = os.path.join(os.path.expanduser("~"), ".claude", "deep-researcher-progress.json")
 
 # How old the progress file can be before we consider it stale (seconds)
 STALE_THRESHOLD = 300  # 5 minutes — if no update in 5 min, research probably crashed
