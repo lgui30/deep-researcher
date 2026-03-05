@@ -149,7 +149,7 @@ echo -e "${BOLD}Step 4: Checking MCP server requirements...${RESET}"
 echo -e "  ${DIM}The researcher agent requires these MCP servers:${RESET}"
 
 MCP_MISSING=0
-for SERVER in "brave-search" "firecrawl" "exa"; do
+for SERVER in "brave-search" "firecrawl" "exa" "tavily"; do
     if grep -q "\"$SERVER\"" "$CLAUDE_DIR"/settings*.json 2>/dev/null || \
        grep -q "\"$SERVER\"" "$HOME"/.claude.json 2>/dev/null; then
         echo -e "  ${GREEN}✓${RESET} $SERVER"

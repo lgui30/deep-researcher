@@ -16,7 +16,7 @@
 ---
 
 ```
-🔴 Searching ━━━━━━━━ 7/15 │ Exa ✓ Brave ··· │ Session ━━──── 16% │ Context ━━━━━─── 46%
+🔴 Searching ━━━━━━━━ 7/15 │ Exa ✓ Brave ··· Tavily ✓ │ Session ━━──── 16% │ Context ━━━━━─── 46%
 ```
 
 > Most research agents use **one** search tool per query. This one uses **three** — in parallel — and merges the results using techniques from OpenAI Deep Research, Stanford STORM, and Elasticsearch.
@@ -66,6 +66,7 @@ For the live status bar, also copy `research_progress_hook.py` → `~/.claude/ho
 - [Claude Code](https://docs.anthropic.com/en/docs/claude-code) CLI
 - Python 3.6+ (for the status bar overlay)
 - Three MCP servers: **Brave Search**, **Exa**, **Firecrawl** ([setup guide](#mcp-server-setup))
+- Optional: **Tavily** MCP server for supplemental AI-native search ([setup guide](#mcp-server-setup))
 
 ---
 
@@ -141,11 +142,11 @@ Claims found by **both** pipelines independently = highest confidence.
 When the researcher runs, your Claude Code status bar shows pipeline progress in real-time:
 
 ```
-🟡 Starting    ──────── 0/10                           # Agent spawned
-🟡 Searching   ━━━───── 3/10 │ Exa ··· Brave ···      # Both pipelines active
-🟡 Searching   ━━━━━━── 7/10 │ Exa ··· Brave ···      # Still searching
-🟡 Saving      ━━━━━━━━ 8/10 │ Exa ✓   Brave ✓        # Writing report
-🟡 Done        ━━━━━━━━ 8/10 │ Exa ✓   Brave ✓  ✔     # Complete
+🟡 Starting    ──────── 0/10                                    # Agent spawned
+🟡 Searching   ━━━───── 3/10 │ Exa ··· Brave ··· Tavily ···    # All pipelines active
+🟡 Searching   ━━━━━━── 7/10 │ Exa ··· Brave ··· Tavily ✓      # Tavily done first
+🟡 Saving      ━━━━━━━━ 8/10 │ Exa ✓   Brave ✓   Tavily ✓      # Writing report
+🟡 Done        ━━━━━━━━ 8/10 │ Exa ✓   Brave ✓   Tavily ✓  ✔   # Complete
 ```
 
 **How it works:** Uses [Claude Code hooks](https://docs.anthropic.com/en/docs/claude-code/hooks) to automatically track progress — no extra instructions needed in the agent prompt. The `PostToolUse` hook fires after every search tool call, counting Exa and Brave usage and updating pipeline status in real-time.
@@ -257,6 +258,21 @@ API key: [exa.ai](https://exa.ai/) (free tier available)
 API key: [firecrawl.dev](https://firecrawl.dev/) (free tier available)
 </details>
 
+<details>
+<summary><b>Tavily</b> — AI-native search (optional, supplemental pipeline)</summary>
+
+```json
+{
+  "tavily": {
+    "command": "npx",
+    "args": ["-y", "tavily-mcp@latest"],
+    "env": { "TAVILY_API_KEY": "your-key" }
+  }
+}
+```
+API key: [app.tavily.com](https://app.tavily.com/) (1,000 free credits/month)
+</details>
+
 ---
 
 ## File Structure
@@ -291,7 +307,7 @@ Full list of 15 references in [DESIGN.md](DESIGN.md).
 PRs welcome. High-impact areas:
 
 - **Framework ports** — LangChain, CrewAI, AutoGen implementations
-- **New backends** — Tavily, Perplexity Sonar, Parallel API adapters
+- **New backends** — Perplexity Sonar, Parallel API adapters
 - **Benchmarks** — Test suite of research questions with known-good answers
 - **Status bar themes** — Visual options for the progress overlay
 

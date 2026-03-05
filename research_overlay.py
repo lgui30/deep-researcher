@@ -108,8 +108,8 @@ def make_search_bar(done, total, width=8):
     return f"{color}{BAR_FILL * filled}{DIM}{BAR_EMPTY * empty}{RESET}"
 
 
-def format_pipeline_status(pipeline_a, pipeline_b):
-    """Format pipeline indicators: Exa ✓ Brave ···"""
+def format_pipeline_status(pipeline_a, pipeline_b, pipeline_c=None):
+    """Format pipeline indicators: Exa ✓ Brave ··· Tavily ···"""
     indicators = []
 
     a_status = pipeline_a or "idle"
@@ -128,6 +128,14 @@ def format_pipeline_status(pipeline_a, pipeline_b):
     else:
         indicators.append(f"{DIM}Brave{RESET}")
 
+    c_status = pipeline_c or "idle"
+    if c_status == "done":
+        indicators.append(f"{GREEN}Tavily \u2713{RESET}")
+    elif c_status == "active":
+        indicators.append(f"{BRIGHT_CYAN}Tavily \u00B7\u00B7\u00B7{RESET}")
+    else:
+        indicators.append(f"{DIM}Tavily{RESET}")
+
     return " ".join(indicators)
 
 
@@ -139,6 +147,7 @@ def format_research_status(progress):
     searches_budget = progress.get("searches_budget", 10)
     pipeline_a = progress.get("pipeline_a_status", "idle")
     pipeline_b = progress.get("pipeline_b_status", "idle")
+    pipeline_c = progress.get("pipeline_c_status", "idle")
     reflect_iter = progress.get("reflect_iteration", 0)
     reflect_max = progress.get("reflect_max", 0)
 
@@ -162,7 +171,7 @@ def format_research_status(progress):
 
     # Pipeline status (only show during searching/merging/reranking)
     if stage in ("searching", "merging", "reranking", "reflecting"):
-        parts.append(format_pipeline_status(pipeline_a, pipeline_b))
+        parts.append(format_pipeline_status(pipeline_a, pipeline_b, pipeline_c))
 
     # Reflect iteration (only show during/after reflection)
     if reflect_max > 0 and stage in ("reflecting", "synthesizing", "saving"):
